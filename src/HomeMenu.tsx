@@ -176,7 +176,7 @@ const TICKETS: TicketDef[] = [
         playColor: 'linear-gradient(135deg, #ea580c, #f59e0b)',
       },
       {
-        id: 'exploradores',
+        id: 'seguridad',
         num: 10,
         title: 'Seguridad Vial',
         left: '66.7%',
@@ -200,7 +200,7 @@ const ALL_GAMES = [
   { id: 'sonidos' as GameId,      num: 7,  title: '¿Quién hace ese sonido?', subtitle: 'Escucha y adivina el animal' },
   { id: 'alimentos' as GameId,    num: 8,  title: 'Alimentos Saludables', subtitle: 'Comidas sanas y ricas' },
   { id: 'exploradores' as GameId, num: 9,  title: 'Pequeños Exploradores', subtitle: 'Naturaleza y el mundo' },
-  { id: 'exploradores' as GameId, num: 10, title: 'Seguridad Vial', subtitle: 'Aprende sobre semáforos y vías' },
+  { id: 'seguridad' as GameId,    num: 10, title: 'Seguridad Vial', subtitle: '4 Niveles de semáforos y vías' },
 ]
 
 const NAV_ITEMS = [
@@ -222,7 +222,7 @@ interface Props {
   GameRenderer: (p: GameRendererProps) => ReactElement | null
 }
 
-const STORAGE_KEY = 'mundo_infantil_progress_v1'
+const STORAGE_KEY = 'mundo_infantil_progress_v2'
 
 interface StoredProgress {
   stars: number
@@ -237,7 +237,7 @@ function loadProgress(): StoredProgress {
   } catch {
     // ignore storage errors
   }
-  return { stars: 24, history: [], soundEnabled: true }
+  return { stars: 0, history: [], soundEnabled: true }
 }
 
 export default function HomeMenu({ GameRenderer }: Props) {
@@ -276,8 +276,8 @@ export default function HomeMenu({ GameRenderer }: Props) {
   }
 
   const goHome = () => setActiveGame('home')
-  const level = Math.max(1, Math.floor(progress.stars / 20))
-  const levelPct = Math.min(100, ((progress.stars % 20) / 20) * 100 || 20)
+  const level = Math.floor(progress.stars / 20) + 1
+  const levelPct = Math.min(100, ((progress.stars % 20) / 20) * 100)
 
   if (activeGame !== 'home') {
     return (
@@ -427,12 +427,12 @@ export default function HomeMenu({ GameRenderer }: Props) {
                 <FaRotateLeft size={22} color="#ef4444" />
                 <div>
                   <strong>Reiniciar progreso</strong>
-                  <small>Vuelve a empezar desde 24 estrellas</small>
+                  <small>Vuelve a empezar desde 0 estrellas</small>
                 </div>
               </div>
               <button
                 className="mi-reset-btn"
-                onClick={() => saveProgress({ stars: 24, history: [], soundEnabled: progress.soundEnabled })}
+                onClick={() => saveProgress({ stars: 0, history: [], soundEnabled: progress.soundEnabled })}
               >
                 Reiniciar
               </button>

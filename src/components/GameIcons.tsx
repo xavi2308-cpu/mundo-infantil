@@ -267,6 +267,7 @@ export function GameBadgeIcon({ gameId, size = 20 }: { gameId: GameId; size?: nu
     case 'memoria':      return <Layers size={size} color="#db2777" />
     case 'secuencias':   return <FaArrowsRotate size={size} color="#7c3aed" />
     case 'exploradores': return <FaCompass size={size} color="#0d9488" />
+    case 'seguridad':    return <FaTrafficLight size={size} color="#ef4444" />
     default:             return <FaStar size={size} color="#eab308" />
   }
 }
@@ -368,6 +369,14 @@ export function GameCardArt({ gameId }: { gameId: GameId }) {
         <div className="art-group art-explore">
           <FaEarthAmericas size={36} color="#0ea5e9" />
           <FaTrafficLight size={32} color="#334155" />
+        </div>
+      )
+
+    case 'seguridad':
+      return (
+        <div className="art-group art-explore">
+          <FaTrafficLight size={34} color="#ef4444" />
+          <FaCar size={32} color="#2563eb" />
         </div>
       )
 

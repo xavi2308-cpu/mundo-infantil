@@ -10,6 +10,7 @@ export type GameId =
   | 'memoria'
   | 'secuencias'
   | 'exploradores'
+  | 'seguridad'
 
 export interface GameMeta {
   id: GameId

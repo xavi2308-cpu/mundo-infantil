@@ -9,6 +9,12 @@ import {
   FaLock,
 } from 'react-icons/fa6'
 import type { GameProps } from '../types'
+import {
+  playSuccessChime,
+  playWrongChime,
+  speakEncourage,
+  speakTeacher,
+} from '../utils/teacherVoice'
 
 // ── Animales disponibles (imágenes en /public/ContarAnimales/) ──────────────
 const ANIMALS = [
@@ -86,23 +92,52 @@ function buildRounds(levelIdx: number): Round[] {
   })
 }
 
-// Posiciones dispersas de los animalitos en el área de juego (en % x,y)
-const SCATTER_POSITIONS = [
-  { x: 5,  y: 5  }, { x: 25, y: 2  }, { x: 48, y: 6  }, { x: 68, y: 3  }, { x: 85, y: 7  },
-  { x: 10, y: 42 }, { x: 32, y: 38 }, { x: 55, y: 44 }, { x: 76, y: 40 }, { x: 90, y: 45 },
-  { x: 15, y: 72 }, { x: 42, y: 70 },
-]
+// Rotaciones suaves para los animalitos
 const ROTATIONS = [-8, 5, -4, 7, -6, 10, -3, 8, -7, 4, -9, 6]
-const SIZES = [80, 76, 84, 78, 82, 74, 88, 76, 80, 84, 78, 82]
 
-function speak(text: string) {
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel()
-    const u = new SpeechSynthesisUtterance(text)
-    u.lang = 'es-ES'
-    u.rate = 0.9
-    window.speechSynthesis.speak(u)
+// Tamaño dinámico: menos animales = más grandes, más animales = más pequeños
+function getAnimalSize(count: number): number {
+  if (count <= 1)  return 165
+  if (count <= 2)  return 155
+  if (count <= 3)  return 140
+  if (count <= 4)  return 122
+  if (count <= 5)  return 108
+  if (count <= 6)  return 96
+  if (count <= 7)  return 86
+  if (count <= 8)  return 78
+  if (count <= 9)  return 70
+  if (count <= 10) return 63
+  return 56
+}
+
+// Posiciones optimizadas por cantidad de animales (en % x,y)
+function getScatterPositions(count: number): Array<{ x: number; y: number }> {
+  const layouts: Record<number, Array<{ x: number; y: number }>> = {
+    1:  [{ x: 36, y: 15 }],
+    2:  [{ x: 16, y: 12 }, { x: 55, y: 15 }],
+    3:  [{ x: 8,  y: 10 }, { x: 40, y: 16 }, { x: 68, y: 8 }],
+    4:  [{ x: 6,  y: 6  }, { x: 48, y: 4  }, { x: 8,  y: 48 }, { x: 54, y: 44 }],
+    5:  [{ x: 4,  y: 4  }, { x: 36, y: 2  }, { x: 66, y: 6  }, { x: 10, y: 48 }, { x: 52, y: 44 }],
+    6:  [{ x: 3,  y: 4  }, { x: 30, y: 2  }, { x: 60, y: 5  },
+         { x: 6,  y: 50 }, { x: 36, y: 46 }, { x: 66, y: 48 }],
+    7:  [{ x: 2,  y: 4  }, { x: 24, y: 2  }, { x: 50, y: 5  }, { x: 76, y: 3  },
+         { x: 8,  y: 50 }, { x: 38, y: 46 }, { x: 68, y: 48 }],
+    8:  [{ x: 2,  y: 4  }, { x: 24, y: 2  }, { x: 48, y: 5  }, { x: 72, y: 3  },
+         { x: 4,  y: 50 }, { x: 27, y: 46 }, { x: 52, y: 48 }, { x: 76, y: 46 }],
+    9:  [{ x: 2,  y: 3  }, { x: 20, y: 1  }, { x: 40, y: 4  }, { x: 60, y: 2  }, { x: 80, y: 5  },
+         { x: 4,  y: 50 }, { x: 24, y: 44 }, { x: 46, y: 48 }, { x: 68, y: 44 }],
+    10: [{ x: 2,  y: 3  }, { x: 18, y: 1  }, { x: 36, y: 4  }, { x: 54, y: 2  }, { x: 74, y: 5  },
+         { x: 3,  y: 50 }, { x: 20, y: 44 }, { x: 40, y: 48 }, { x: 60, y: 44 }, { x: 78, y: 46 }],
+    11: [{ x: 1,  y: 3  }, { x: 16, y: 1  }, { x: 32, y: 4  }, { x: 48, y: 2  }, { x: 64, y: 5  }, { x: 80, y: 3  },
+         { x: 3,  y: 50 }, { x: 20, y: 44 }, { x: 38, y: 48 }, { x: 56, y: 44 }, { x: 74, y: 46 }],
+    12: [{ x: 1,  y: 2  }, { x: 15, y: 1  }, { x: 30, y: 3  }, { x: 46, y: 2  }, { x: 62, y: 4  }, { x: 78, y: 2  },
+         { x: 2,  y: 50 }, { x: 17, y: 44 }, { x: 34, y: 47 }, { x: 50, y: 44 }, { x: 66, y: 46 }, { x: 82, y: 44 }],
   }
+  return layouts[Math.min(count, 12)] ?? layouts[12]
+}
+
+function speak(text: string, mood: 'ask' | 'celebrate' | 'encourage' | 'neutral' = 'celebrate') {
+  speakTeacher(text, mood)
 }
 
 // ── COMPONENTE PRINCIPAL ────────────────────────────────────────────────────
@@ -141,7 +176,10 @@ export default function CuentaAnimalitos({ onBack, onComplete, soundEnabled = tr
       setFlashOption(chosen)
       const newScore = score + 20
       setScore(newScore)
-      if (soundEnabled) speak(`¡Muy bien! ${round.count} ${round.animal.name}`)
+      if (soundEnabled) {
+        playSuccessChime()
+        speak(`¡Muy bien! ${round.count} ${round.animal.name}`, 'celebrate')
+      }
 
       setTimeout(() => {
         setFeedback(null)
@@ -170,7 +208,10 @@ export default function CuentaAnimalitos({ onBack, onComplete, soundEnabled = tr
       setFeedback('wrong')
       setFlashOption(chosen)
       setErrors(e => e + 1)
-      if (soundEnabled) speak('¡Inténtalo de nuevo!')
+      if (soundEnabled) {
+        playWrongChime()
+        speakEncourage()
+      }
       setTimeout(() => {
         setFeedback(null)
         setFlashOption(null)
@@ -300,9 +341,10 @@ export default function CuentaAnimalitos({ onBack, onComplete, soundEnabled = tr
         {/* Grid de animales dispersos */}
         <div className="ca-animals-field">
           {Array.from({ length: round.count }, (_, i) => {
-            const pos = SCATTER_POSITIONS[i % SCATTER_POSITIONS.length]
+            const positions = getScatterPositions(round.count)
+            const pos = positions[i]
             const rot = ROTATIONS[i % ROTATIONS.length]
-            const size = SIZES[i % SIZES.length]
+            const size = getAnimalSize(round.count)
             return (
               <img
                 key={i}

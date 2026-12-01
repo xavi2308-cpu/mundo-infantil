@@ -9,6 +9,11 @@ import {
   FaTrophy,
 } from 'react-icons/fa6'
 import type { GameProps } from '../types'
+import {
+  playSuccessChime,
+  playWrongChime,
+  speakTeacher,
+} from '../utils/teacherVoice'
 
 export interface AnimalPair {
   id: string
@@ -120,15 +125,9 @@ export default function UneParejas({ onBack, onComplete, soundEnabled = true }: 
       .filter((a): a is AnimalPair => Boolean(a))
     : []
 
-  const speak = (text: string) => {
+  const speak = (text: string, mood: 'ask' | 'celebrate' | 'encourage' | 'neutral' = 'celebrate') => {
     if (!soundEnabled) return
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel()
-      const u = new SpeechSynthesisUtterance(text)
-      u.lang = 'es-ES'
-      u.rate = 0.9
-      window.speechSynthesis.speak(u)
-    }
+    speakTeacher(text, mood)
   }
 
   // Start level
@@ -167,7 +166,8 @@ export default function UneParejas({ onBack, onComplete, soundEnabled = true }: 
       setJustCelebratedId(headId)
       setTimeout(() => setJustCelebratedId(null), 1200)
 
-      speak(targetAnimal?.soundText ?? '¡Bravo!')
+      if (soundEnabled) playSuccessChime()
+      speak(targetAnimal?.soundText ?? '¡Bravo!', 'celebrate')
 
       // Check level completion
       if (newMatched.length === levelAnimals.length && currentLevel !== null) {
@@ -192,6 +192,7 @@ export default function UneParejas({ onBack, onComplete, soundEnabled = true }: 
       }
     } else {
       // MISMATCH: Shake gently
+      if (soundEnabled) playWrongChime()
       setErrors(e => e + 1)
       setShakingBodyId(bodyId)
       setSelectedHeadId(null)
