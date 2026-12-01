@@ -4815,9 +4815,11 @@ body {
 .intro-curtain-overlay {
   position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100dvh;
   z-index: 9999;
   overflow: hidden;
-  background: #000000;
+  background: radial-gradient(circle at center, #1e3a8a 0%, #1e1b4b 55%, #090d16 100%);
   transition: transform 0.65s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.55s ease;
 }
 
@@ -4890,7 +4892,7 @@ body {
 
 .intro-curtain-controls {
   position: absolute;
-  bottom: 22px;
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
   right: 24px;
   z-index: 3;
 }
@@ -4933,17 +4935,23 @@ body {
   transition: width 0.2s linear;
 }
 
+@media (max-aspect-ratio: 1/1), (max-width: 768px) {
+  .intro-curtain-video {
+    object-fit: contain;
+  }
+}
+
 @media (max-width: 640px) {
   .intro-center-play-circle {
-    width: 86px;
-    height: 86px;
+    width: 82px;
+    height: 82px;
   }
   .intro-center-start-text {
-    font-size: 19px;
-    padding: 7px 24px;
+    font-size: 18px;
+    padding: 7px 22px;
   }
   .intro-curtain-controls {
-    bottom: 16px;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
     right: 16px;
   }
 }
