@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import type { GameId } from './types'
+import IntroCurtain from './components/IntroCurtain'
 import UneParejas from './games/UneParejas'
 import ColoresFiguras from './games/ColoresFiguras'
 import CuentaAnimalitos from './games/CuentaAnimalitos'
@@ -38,5 +40,12 @@ function GameRenderer({ activeGame, onBack, onComplete, soundEnabled }: AppProps
 }
 
 export default function App() {
-  return <HomeMenu GameRenderer={GameRenderer} />
+  const [showIntro, setShowIntro] = useState(true)
+
+  return (
+    <>
+      <HomeMenu GameRenderer={GameRenderer} />
+      {showIntro && <IntroCurtain onFinish={() => setShowIntro(false)} />}
+    </>
+  )
 }

@@ -272,6 +272,7 @@ export default function HomeMenu({ GameRenderer }: Props) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ gameId, player: 'Pequeño Aprendiz', score }),
+      signal: typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal ? AbortSignal.timeout(4000) : undefined,
     }).catch(() => {})
   }
 
